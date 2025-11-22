@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorteio X5 - Organizador de Times</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --primary: #667eea;
+        --secondary: #764ba2;
+        --success: #10b981;
+        --danger: #ef4444;
+        --warning: #f59e0b;
+        --dark: #1f2937;
+        --light: #f9fafb;
+        --shadow: 0 10px 40px rgba(0,0,0,0.1);
+        --shadow-hover: 0 15px 50px rgba(0,0,0,0.15);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Poppins', 'Segoe UI', sans-serif;
+        padding: 30px 20px;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        min-height: 100vh;
+        color: #333;
+        position: relative;
+        overflow-x: hidden;
+    }
+
+    /* Partículas de fundo animadas */
+    body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: 
+            radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 0%, transparent 50%),
+            radial-gradient(circle at 80% 80%, rgba(255,255,255,0.1) 0%, transparent 50%),
+            radial-gradient(circle at 40% 20%, rgba(255,255,255,0.05) 0%, transparent 50%);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 1;
+    }
+
+    header {
+        text-align: center;
+        margin-bottom: 40px;
+        color: white;
+        text-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+        animation: fadeInDown 0.6s ease;
+    }
+
+    header h1 {
+        font-size: 3.5em;
+        margin-bottom: 10px;
+        font-weight: 700;
+        letter-spacing: -1px;
+    }
+
+    header p {
+        font-size: 1.3em;
+        opacity: 0.95;
+        font-weight: 300;
+    }
+
+    .stats-bar {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+
+    .stat-card {
+        background: rgba(255,255,255,0.95);
+        padding: 20px 30px;
+        border-radius: 15px;
+        box-shadow: var(--shadow);
+        min-width: 200px;
+        text-align: center;
+        animation: fadeInUp 0.6s ease;
+        transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .stat-card .number {
+        font-size: 2.5em;
+        font-weight: 700;
+        color: var(--primary);
+        display: block;
+    }
+
+    .stat-card .label {
+        font-size: 0.9em;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .contador-box {
+        background: rgba(255,255,255,0.95);
+        padding: 25px;
+        border-radius: 15px;
+        text-align: center;
+        margin-bottom: 30px;
+        box-shadow: var(--shadow);
+        animation: fadeIn 0.8s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .contador-box::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        transition: left 0.5s ease;
+    }
+
+    .contador-box:hover::before {
+        left: 100%;
+    }
+
+    #contador {
+        font-size: 1.5em;
+        font-weight: 600;
+        color: var(--primary);
+        transition: all 0.3s ease;
+        position: relative;
+        z-index: 1;
+    }
+
+    #contador.ready {
+        color: var(--success);
+        animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: #e5e7eb;
+        border-radius: 10px;
+        margin-top: 15px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+        border-radius: 10px;
+        transition: width 0.4s ease;
+        box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+    }
+
+    /* Container geral: Eita | Aiai | Resultado */
+    .layout {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    .table-container {
+        background: rgba(255,255,255,0.95);
+        border-radius: 15px;
+        padding: 0;
+        box-shadow: var(--shadow);
+        transition: all 0.3s ease;
+        animation: fadeInUp 0.6s ease;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+    }
+
+    .table-container:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .table-header {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        color: white;
+        padding: 20px;
+        font-size: 1.3em;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .table-header .badge {
+        background: rgba(255,255,255,0.2);
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8em;
+        font-weight: 600;
+    }
+
+    table {
+        width: 100%;
+        border-aleatorio: aleatorio;
+        background: transparent;
+    }
+
+    th {
+        display: none;
+    }
+
+    td {
+        padding: 15px 20px;
+        border-bottom: 1px solid #f3f4f6;
+        transition: all 0.2s ease;
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+
+    td:hover {
+        background: linear-gradient(90deg, #f3f4f6, transparent);
+    }
+
+    td label {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        user-select: none;
+        font-weight: 500;
+        position: relative;
+    }
+
+    /* Checkbox customizado */
+    input[type="checkbox"] {
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        margin-right: 12px;
+        cursor: pointer;
+        border: 2px solid #d1d5db;
+        border-radius: 6px;
+        position: relative;
+        transition: all 0.3s ease;
+        flex-shrink: 0;
+    }
+
+    input[type="checkbox"]:hover {
+        border-color: var(--primary);
+        transform: scale(1.1);
+    }
+
+    input[type="checkbox"]:checked {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border-color: var(--primary);
+    }
+
+    input[type="checkbox"]:checked::after {
+        content: "✓";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+    }
+
+    .controls {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 30px 0;
+    }
+
+    button {
+        padding: 16px 36px;
+        cursor: pointer;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.1em;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        position: relative;
+        overflow: hidden;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    button::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.2);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+
+    button:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+
+    button span {
+        position: relative;
+        z-index: 1;
+    }
+
+    button:hover:not(:disabled) {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 30px rgba(102, 126, 234, 0.6);
+    }
+
+    button:active:not(:disabled) {
+        transform: translateY(0);
+    }
+
+    button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+    }
+
+    button.secondary {
+        background: linear-gradient(135deg, #6b7280, #4b5563);
+        box-shadow: 0 8px 20px rgba(107, 114, 128, 0.4);
+    }
+
+    button.secondary:hover:not(:disabled) {
+        box-shadow: 0 12px 30px rgba(107, 114, 128, 0.6);
+    }
+
+    button.select-all {
+        background: linear-gradient(135deg, var(--success), #059669);
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+    }
+
+    button.select-all:hover:not(:disabled) {
+        box-shadow: 0 12px 30px rgba(16, 185, 129, 0.6);
+    }
+
+    button.danger {
+        background: linear-gradient(135deg, var(--danger), #dc2626);
+        box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+    }
+
+    button.danger:hover:not(:disabled) {
+        box-shadow: 0 12px 30px rgba(239, 68, 68, 0.6);
+    }
+
+    .resultado {
+        background: rgba(255,255,255,0.95);
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: var(--shadow);
+        animation: fadeInUp 0.8s ease;
+        backdrop-filter: blur(10px);
+    }
+
+    .resultado h2 {
+        color: var(--primary);
+        margin-bottom: 25px;
+        font-size: 1.8em;
+        text-align: center;
+        font-weight: 700;
+    }
+
+    .time-box {
+        background: linear-gradient(135deg, #f9fafb, #ffffff);
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        border-left: 5px solid var(--primary);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+    }
+
+    .time-box:hover {
+        transform: translateX(5px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    }
+
+    .time-box.time2 {
+        border-left-color: var(--danger);
+    }
+
+    .time-box h3 {
+        color: var(--dark);
+        margin-bottom: 15px;
+        font-size: 1.3em;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .team-stats {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 15px;
+        font-size: 0.9em;
+    }
+
+    .team-stat {
+        background: white;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    ul li {
+        padding: 12px 15px;
+        margin: 8px 0;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        animation: slideIn 0.4s ease;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    ul li:hover {
+        transform: translateX(8px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    ul li:before {
+        content: "⚽";
+        font-size: 1.2em;
+        animation: rotate 2s infinite linear;
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    ul li:hover:before {
+        animation: bounce 0.6s ease;
+    }
+
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .empty-result {
+        text-align: center;
+        color: #9ca3af;
+        padding: 60px 20px;
+        font-style: italic;
+        font-size: 1.1em;
+    }
+
+    .empty-result::before {
+        content: "🎲";
+        display: block;
+        font-size: 4em;
+        margin-bottom: 20px;
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-20px); }
+    }
+
+    .history-section {
+        margin-top: 40px;
+        background: rgba(255,255,255,0.95);
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: var(--shadow);
+        animation: fadeInUp 1s ease;
+    }
+
+    .history-section h3 {
+        color: var(--primary);
+        margin-bottom: 20px;
+        font-size: 1.5em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .history-item {
+        background: var(--light);
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        border-left: 4px solid var(--primary);
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .history-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .history-item .time {
+        font-size: 0.85em;
+        color: #6b7280;
+        margin-bottom: 5px;
+    }
+
+    .toast {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: white;
+        padding: 20px 25px;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        z-index: 1000;
+        animation: slideInRight 0.4s ease;
+        max-width: 350px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .toast.success {
+        border-left: 5px solid var(--success);
+    }
+
+    .toast.error {
+        border-left: 5px solid var(--danger);
+    }
+
+    @keyframes slideInRight {
+        from {
+            transform: translateX(400px);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    @keyframes slideOutRight {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateX(400px);
+            opacity: 0;
+        }
+    }
+
+    /* Animações */
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes fadeInDown {
+        from { 
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to { 
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeInUp {
+        from { 
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to { 
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    /* Modo escuro toggle */
+    .theme-toggle {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        background: rgba(255,255,255,0.95);
+        border: none;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        box-shadow: var(--shadow);
+        cursor: pointer;
+        font-size: 1.5em;
+        transition: all 0.3s ease;
+        z-index: 100;
+    }
+
+    .theme-toggle:hover {
+        transform: scale(1.1) rotate(15deg);
+        box-shadow: var(--shadow-hover);
+    }
+
+    /* Responsividade */
+    @media (max-width: 768px) {
+        header h1 {
+            font-size: 2.5em;
+        }
+
+        header p {
+            font-size: 1em;
+        }
+
+        .layout {
+            grid-template-columns: 1fr;
+        }
+
+        .controls {
+            flex-direction: column;
+        }
+
+        button {
+            width: 100%;
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .theme-toggle {
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+        }
+
+        .toast {
+            right: 10px;
+            left: 10px;
+            max-width: none;
+        }
+    }
+
+    /* Loading spinner */
+    .spinner {
+        border: 3px solid rgba(255,255,255,0.3);
+        border-top: 3px solid white;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        animation: spin 0.8s linear infinite;
+        display: inline-block;
+        margin-left: 10px;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" onclick="toggleTheme()" title="Alternar tema">🌙</button>
+
+<div class="container">
+    <header>
+        <h1>⚽ Sorteio X5</h1>
+        <p>Organizador Inteligente de Times</p>
+    </header>
+
+    <div class="stats-bar">
+        <div class="stat-card">
+            <span class="number" id="stat-eita">0</span>
+            <span class="label">Time Eita</span>
+        </div>
+        <div class="stat-card">
+            <span class="number" id="stat-aiai">0</span>
+            <span class="label">Time Aiai</span>
+        </div>
+        <div class="stat-card">
+            <span class="number" id="stat-sorteios">0</span>
+            <span class="label">Sorteios</span>
+        </div>
+    </div>
+
+    <div class="contador-box">
+        <h3 id="contador">0 de 10 jogadores selecionados</h3>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+        </div>
+    </div>
+
+    <!-- LADO A LADO -->
+    <div class="layout">
+
+        <!-- TABELA EITA -->
+        <div class="table-container">
+            <div class="table-header">
+                <span>⭐ Time Eita</span>
+                <span class="badge" id="badge-eita">0/7</span>
+            </div>
+            <table>
+                <tbody id="eita-list"></tbody>
+            </table>
+        </div>
+
+        <!-- TABELA AIAI -->
+        <div class="table-container">
+            <div class="table-header">
+                <span>🔥 Time Aiai</span>
+                <span class="badge" id="badge-aiai">0/7</span>
+            </div>
+            <table>
+                <tbody id="aiai-list"></tbody>
+            </table>
+        </div>
+
+        <!-- RESULTADO -->
+        <div class="resultado">
+            <h2>🏆 Resultado do Sorteio</h2>
+
+            <div id="resultado-content" class="empty-result">
+                Selecione 10 jogadores e clique em "Sortear Times"
+            </div>
+        </div>
+
+    </div>
+
+    <div class="controls">
+        <button class="select-all" onclick="selecionarTodos()"><span>✓ Selecionar Todos</span></button>
+        <button class="secondary" onclick="limparSelecao()"><span>✗ Limpar Seleção</span></button>
+        <button class="danger" onclick="sortearAleatorio()"><span>🎲 Sortear Aleatório</span></button>
+        <button onclick="sortear()" id="btn-sortear"><span>⚡ Sortear Times</span></button>
+    </div>
+
+    <div class="history-section" id="history-section" style="display: none;">
+        <h3>📜 Histórico de Sorteios</h3>
+        <div id="history-content"></div>
+    </div>
+</div>
+
+<script>
+// ====================================
+// CONSTANTES E VARIÁVEIS
+// ====================================
+const EITA = ["aleatorio8","aleatorio6","aleatorio5","aleatorio4","aleatorio3","aleatorio2","aleatorio"];
+const AIAI = ["aleatorio9","aleatorio7","aleatorio10","aleatorio11","aleatorio12","aleatorio13","aleatorio15"];
+
+let sorteiosRealizados = 0;
+let historico = JSON.parse(localStorage.getItem('historico') || '[]');
+let isDarkMode = localStorage.getItem('darkMode') === 'true';
+
+// ====================================
+// INICIALIZAÇÃO
+// ====================================
+window.addEventListener('DOMContentLoaded', () => {
+    montarTabelas();
+    atualizarContagem();
+    carregarHistorico();
+    if (isDarkMode) aplicarTemaEscuro();
+});
+
+// Renderiza tabelas com checkbox
+function montarTabelas() {
+    const eitaTable = document.getElementById("eita-list");
+    const aiaiTable = document.getElementById("aiai-list");
+
+    EITA.forEach(name => {
+        eitaTable.innerHTML += `
+            <tr>
+                <td>
+                    <label>
+                        <input type="checkbox" class="player eita-player" value="${name}" onchange="atualizarContagem()">
+                        <span>${name}</span>
+                    </label>
+                </td>
+            </tr>`;
+    });
+
+    AIAI.forEach(name => {
+        aiaiTable.innerHTML += `
+            <tr>
+                <td>
+                    <label>
+                        <input type="checkbox" class="player aiai-player" value="${name}" onchange="atualizarContagem()">
+                        <span>${name}</span>
+                    </label>
+                </td>
+            </tr>`;
+    });
+}
+
+function atualizarContagem() {
+    const marcados = document.querySelectorAll(".player:checked").length;
+    const eitaMarcados = document.querySelectorAll(".eita-player:checked").length;
+    const aiaiMarcados = document.querySelectorAll(".aiai-player:checked").length;
+    
+    const contador = document.getElementById("contador");
+    const progressFill = document.getElementById("progress-fill");
+    const btnSortear = document.getElementById("btn-sortear");
+
+    // Atualiza badges
+    document.getElementById("badge-eita").textContent = `${eitaMarcados}/7`;
+    document.getElementById("badge-aiai").textContent = `${aiaiMarcados}/7`;
+    
+    // Atualiza stats
+    document.getElementById("stat-eita").textContent = eitaMarcados;
+    document.getElementById("stat-aiai").textContent = aiaiMarcados;
+
+    // Atualiza progress bar
+    const progresso = (marcados / 10) * 100;
+    progressFill.style.width = `${progresso}%`;
+
+    if (marcados === 10) {
+        contador.textContent = "✓ 10 jogadores selecionados — pronto para sortear!";
+        contador.classList.add("ready");
+        btnSortear.disabled = false;
+    } else {
+        contador.textContent = `${marcados} de 10 jogadores selecionados`;
+        contador.classList.remove("ready");
+        btnSortear.disabled = marcados !== 10;
+    }
+}
+
+function selecionarTodos() {
+    const checkboxes = document.querySelectorAll(".player");
+    const primeiros10 = Array.from(checkboxes).slice(0, 10);
+    
+    checkboxes.forEach(cb => cb.checked = false);
+    primeiros10.forEach(cb => cb.checked = true);
+    
+    atualizarContagem();
+    mostrarToast("10 primeiros jogadores selecionados!", "success");
+}
+
+function sortearAleatorio() {
+    const checkboxes = Array.from(document.querySelectorAll(".player"));
+    const aleatorios = checkboxes.sort(() => Math.random() - 0.5).slice(0, 10);
+    
+    checkboxes.forEach(cb => cb.checked = false);
+    aleatorios.forEach(cb => cb.checked = true);
+    
+    atualizarContagem();
+    mostrarToast("10 jogadores sorteados aleatoriamente!", "success");
+}
+
+function limparSelecao() {
+    document.querySelectorAll(".player").forEach(cb => cb.checked = false);
+    atualizarContagem();
+    
+    const resultadoContent = document.getElementById("resultado-content");
+    resultadoContent.innerHTML = '<div class="empty-result">Selecione 10 jogadores e clique em "Sortear Times"</div>';
+    
+    mostrarToast("Seleção limpa!", "success");
+}
+
+// Embaralhar
+function shuffle(arr) {
+    return arr.sort(() => Math.random() - 0.5);
+}
+
+// ====================================
+// FUNÇÃO DO SORTEIO
+// ====================================
+function sortear() {
+    const marcados = [...document.querySelectorAll(".player:checked")].map(p => p.value);
+
+    if (marcados.length !== 10) {
+        mostrarToast("Você precisa selecionar EXATAMENTE 10 jogadores.", "error");
+        return;
+    }
+
+    // Filtra
+    const eitaSelecionados = marcados.filter(p => EITA.includes(p));
+    const aiaiSelecionados = marcados.filter(p => AIAI.includes(p));
+
+    if (eitaSelecionados.length < 2) {
+        mostrarToast("Selecione pelo menos 2 jogadores do grupo EITA para manter o balanceamento.", "error");
+        return;
+    }
+
+    // Animação de loading
+    const btnSortear = document.getElementById("btn-sortear");
+    const textoOriginal = btnSortear.innerHTML;
+    btnSortear.innerHTML = '<span>Sorteando...</span><div class="spinner"></div>';
+    btnSortear.disabled = true;
+
+    setTimeout(() => {
+        // ====================================
+        // DIVISÃO DOS EITA
+        // ====================================
+        const totalEita = eitaSelecionados.length;
+        const metade = Math.floor(totalEita / 2);
+        const resto  = totalEita % 2;
+
+        const eitaShuffled = shuffle([...eitaSelecionados]);
+
+        const time1 = eitaShuffled.slice(0, metade + (resto === 1 ? 1 : 0));
+        const time2 = eitaShuffled.slice(time1.length);
+
+        // ====================================
+        // COMPLETA COM AIAI
+        // ====================================
+        const restoJogadores = shuffle([...aiaiSelecionados]);
+
+        restoJogadores.forEach(jog => {
+            if (time1.length < 5) time1.push(jog);
+            else time2.push(jog);
+        });
+
+        // Atualiza UI com animação
+        const resultadoContent = document.getElementById("resultado-content");
+        
+        const eitaTime1 = time1.filter(p => EITA.includes(p)).length;
+        const eitaTime2 = time2.filter(p => EITA.includes(p)).length;
+        
+        resultadoContent.innerHTML = `
+            <div class="time-box">
+                <h3>🔵 Time 1</h3>
+                <div class="team-stats">
+                    <span class="team-stat">👥 ${time1.length} jogadores</span>
+                    <span class="team-stat">⭐ ${eitaTime1} Eita</span>
+                </div>
+                <ul>${time1.map((p, i) => `<li style="animation-delay: ${i * 0.1}s">${p}</li>`).join("")}</ul>
+            </div>
+            <div class="time-box time2">
+                <h3>🔴 Time 2</h3>
+                <div class="team-stats">
+                    <span class="team-stat">👥 ${time2.length} jogadores</span>
+                    <span class="team-stat">⭐ ${eitaTime2} Eita</span>
+                </div>
+                <ul>${time2.map((p, i) => `<li style="animation-delay: ${i * 0.1}s">${p}</li>`).join("")}</ul>
+            </div>
+        `;
+        
+        // Salvar no histórico
+        salvarHistorico(time1, time2);
+        
+        // Atualiza contador de sorteios
+        sorteiosRealizados++;
+        document.getElementById("stat-sorteios").textContent = sorteiosRealizados;
+        
+        // Scroll suave até o resultado
+        resultadoContent.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        
+        // Restaura botão
+        btnSortear.innerHTML = textoOriginal;
+        btnSortear.disabled = false;
+        
+        mostrarToast("Times sorteados com sucesso! 🎉", "success");
+    }, 1200);
+}
+
+// ====================================
+// HISTÓRICO
+// ====================================
+function salvarHistorico(time1, time2) {
+    const agora = new Date();
+    const sorteio = {
+        data: agora.toLocaleString('pt-BR'),
+        time1,
+        time2
+    };
+    
+    historico.unshift(sorteio);
+    if (historico.length > 10) historico.pop(); // Mantém apenas os últimos 10
+    
+    localStorage.setItem('historico', JSON.stringify(historico));
+    carregarHistorico();
+}
+
+function carregarHistorico() {
+    const historySection = document.getElementById("history-section");
+    const historyContent = document.getElementById("history-content");
+    
+    if (historico.length === 0) {
+        historySection.style.display = "none";
+        return;
+    }
+    
+    historySection.style.display = "block";
+    historyContent.innerHTML = historico.map((sorteio, index) => `
+        <div class="history-item" onclick="restaurarSorteio(${index})">
+            <div class="time">${sorteio.data}</div>
+            <strong>Time 1:</strong> ${sorteio.time1.join(", ")}<br>
+            <strong>Time 2:</strong> ${sorteio.time2.join(", ")}
+        </div>
+    `).join("");
+}
+
+function restaurarSorteio(index) {
+    const sorteio = historico[index];
+    const resultadoContent = document.getElementById("resultado-content");
+    
+    const todosJogadores = [...sorteio.time1, ...sorteio.time2];
+    const eitaTime1 = sorteio.time1.filter(p => EITA.includes(p)).length;
+    const eitaTime2 = sorteio.time2.filter(p => EITA.includes(p)).length;
+    
+    resultadoContent.innerHTML = `
+        <div class="time-box">
+            <h3>🔵 Time 1</h3>
+            <div class="team-stats">
+                <span class="team-stat">👥 ${sorteio.time1.length} jogadores</span>
+                <span class="team-stat">⭐ ${eitaTime1} Eita</span>
+            </div>
+            <ul>${sorteio.time1.map(p => `<li>${p}</li>`).join("")}</ul>
+        </div>
+        <div class="time-box time2">
+            <h3>🔴 Time 2</h3>
+            <div class="team-stats">
+                <span class="team-stat">👥 ${sorteio.time2.length} jogadores</span>
+                <span class="team-stat">⭐ ${eitaTime2} Eita</span>
+            </div>
+            <ul>${sorteio.time2.map(p => `<li>${p}</li>`).join("")}</ul>
+        </div>
+    `;
+    
+    resultadoContent.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    mostrarToast("Sorteio restaurado do histórico!", "success");
+}
+
+// ====================================
+// TOAST NOTIFICATIONS
+// ====================================
+function mostrarToast(mensagem, tipo = "success") {
+    const toast = document.createElement("div");
+    toast.className = `toast ${tipo}`;
+    toast.innerHTML = `
+        <span style="font-size: 1.5em;">${tipo === "success" ? "✓" : "⚠"}</span>
+        <span>${mensagem}</span>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.style.animation = "slideOutRight 0.4s ease";
+        setTimeout(() => toast.remove(), 400);
+    }, 3000);
+}
+
+// ====================================
+// TEMA ESCURO
+// ====================================
+function toggleTheme() {
+    isDarkMode = !isDarkMode;
+    localStorage.setItem('darkMode', isDarkMode);
+    
+    if (isDarkMode) {
+        aplicarTemaEscuro();
+        document.querySelector('.theme-toggle').textContent = "☀️";
+        mostrarToast("Tema escuro ativado", "success");
+    } else {
+        removerTemaEscuro();
+        document.querySelector('.theme-toggle').textContent = "🌙";
+        mostrarToast("Tema claro ativado", "success");
+    }
+}
+
+function aplicarTemaEscuro() {
+    document.body.style.background = "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)";
+    document.querySelectorAll('.table-container, .resultado, .contador-box, .stat-card, .history-section').forEach(el => {
+        el.style.background = "rgba(30, 30, 46, 0.95)";
+        el.style.color = "#e0e0e0";
+    });
+    document.querySelector('.theme-toggle').textContent = "☀️";
+}
+
+function removerTemaEscuro() {
+    document.body.style.background = "linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%)";
+    document.querySelectorAll('.table-container, .resultado, .contador-box, .stat-card, .history-section').forEach(el => {
+        el.style.background = "rgba(255,255,255,0.95)";
+        el.style.color = "#333";
+    });
+    document.querySelector('.theme-toggle').textContent = "🌙";
+}
+
+</script>
+
+</body>
+</html>
+sorteionew.html
+33 KB
